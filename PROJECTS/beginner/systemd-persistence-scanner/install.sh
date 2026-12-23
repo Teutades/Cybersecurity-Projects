@@ -40,10 +40,13 @@ die()  { printf '%s\n' "  ${RED}x $*${RESET}" >&2; exit 1; }
 header(){ printf '\n%s\n\n' "${BOLD}${CYAN}--- $* ---${RESET}" >&2; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-trap 'printf "%s\n" "${RED}x install failed${RESET}" >&2' ERR
 TMP_DIR=""
-cleanup() { if [ -n "$TMP_DIR" ]; then rm -rf "$TMP_DIR"; fi; }
-trap cleanup EXIT
+finish() {
+    local status=$?
+    if [ -n "$TMP_DIR" ]; then rm -rf "$TMP_DIR"; fi
+    if [ "$status" -ne 0 ]; then printf '%s\n' "${RED}x install failed${RESET}" >&2; fi
+}
+trap finish EXIT
 
 banner() {
     printf '%s' "${CYAN}${BOLD}" >&2
